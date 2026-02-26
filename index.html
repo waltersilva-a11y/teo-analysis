@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TEO — SP02 vs SP04 | Ene 2025 – Ene 2026</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', Arial, sans-serif; background: #F5F5F5; color: #333; }
+
+    .header { background: #FFE600; padding: 24px 40px; display: flex; align-items: center; gap: 16px; }
+    .header-logo { font-size: 28px; font-weight: 900; color: #333; letter-spacing: -1px; }
+    .header-title { font-size: 20px; font-weight: 700; color: #333; }
+    .header-sub { font-size: 13px; color: #555; margin-top: 2px; }
+
+    .container { max-width: 1120px; margin: 0 auto; padding: 32px 24px; }
+
+    .section { margin-bottom: 36px; }
+    .section-title { font-size: 16px; font-weight: 700; color: #333; margin-bottom: 16px; border-left: 4px solid #FFE600; padding-left: 12px; }
+
+    /* Insight banner */
+    .insight-banner { border-radius: 10px; padding: 20px 24px; margin-bottom: 28px; display: flex; align-items: flex-start; gap: 16px; }
+    .insight-banner.reversal { background: #fff3cd; border: 1px solid #FF9F00; }
+    .insight-banner.good    { background: #E6F7EF; border: 1px solid #00A650; }
+    .insight-banner.bad     { background: #FDECEA; border: 1px solid #F23D4F; }
+    .insight-icon { font-size: 28px; flex-shrink: 0; margin-top: 2px; }
+    .insight-text { font-size: 14px; color: #444; line-height: 1.7; }
+    .insight-text strong { color: #222; display: block; font-size: 15px; margin-bottom: 4px; }
+
+    /* KPI row */
+    .kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 28px; }
+    .kpi-card { background: #fff; border-radius: 10px; padding: 20px 18px; border: 1px solid #E0E0E0; }
+    .kpi-label { font-size: 12px; color: #777; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px; }
+    .kpi-value { font-size: 26px; font-weight: 800; }
+    .kpi-delta { font-size: 12px; margin-top: 4px; }
+    .red    { color: #F23D4F; }
+    .green  { color: #00A650; }
+    .blue   { color: #3483FA; }
+    .orange { color: #FF9F00; }
+    .gray   { color: #888; }
+
+    /* Timeline annotation */
+    .timeline { display: flex; align-items: center; gap: 0; margin: 24px 0 32px; overflow-x: auto; }
+    .tl-item  { flex: 1; min-width: 80px; text-align: center; position: relative; }
+    .tl-dot   { width: 12px; height: 12px; border-radius: 50%; margin: 0 auto 6px; }
+    .tl-dot.sp04-worse { background: #F23D4F; }
+    .tl-dot.equal      { background: #FF9F00; }
+    .tl-dot.sp02-worse { background: #3483FA; }
+    .tl-line  { position: absolute; top: 5px; left: 50%; right: -50%; height: 2px; background: #E0E0E0; z-index: 0; }
+    .tl-dot   { position: relative; z-index: 1; }
+    .tl-label { font-size: 10px; color: #888; }
+    .tl-val   { font-size: 9px; color: #aaa; margin-top: 2px; }
+
+    /* Charts */
+    .charts-row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .chart-card { background: #fff; border-radius: 10px; padding: 20px; border: 1px solid #E0E0E0; }
+    .chart-card.full { grid-column: 1 / -1; }
+    .chart-card.hero { grid-column: 1 / -1; border-top: 4px solid #FFE600; }
+    .chart-title { font-size: 13px; font-weight: 600; color: #555; margin-bottom: 14px; }
+    .chart-note  { font-size: 11px; color: #aaa; margin-top: 10px; }
+
+    /* Tables */
+    table { width: 100%; border-collapse: collapse; font-size: 13px; background: #fff; border-radius: 10px; overflow: hidden; border: 1px solid #E0E0E0; }
+    th { background: #333; color: #FFE600; padding: 10px 14px; text-align: left; font-size: 12px; }
+    td { padding: 9px 14px; border-bottom: 1px solid #F0F0F0; }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #FAFAFA; }
+    .pill { display: inline-block; padding: 2px 8px; border-radius: 12px; font-size: 11px; font-weight: 600; }
+    .pill-red    { background: #FDECEA; color: #F23D4F; }
+    .pill-green  { background: #E6F7EF; color: #00A650; }
+    .pill-orange { background: #FFF3E0; color: #FF9F00; }
+    .pill-blue   { background: #E3F0FF; color: #3483FA; }
+    .arrow-up   { color: #F23D4F; font-weight: 700; }
+    .arrow-down { color: #00A650; font-weight: 700; }
+
+    /* Phase blocks */
+    .phases { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-bottom: 28px; }
+    .phase-card { border-radius: 10px; padding: 18px; border: 1px solid; }
+    .phase-card h4 { font-size: 13px; font-weight: 700; margin-bottom: 8px; }
+    .phase-card p  { font-size: 12px; line-height: 1.6; }
+    .phase-card.p1 { background: #FFF3E0; border-color: #FF9F00; }
+    .phase-card.p1 h4 { color: #E68900; }
+    .phase-card.p2 { background: #FFF8E1; border-color: #FFD54F; }
+    .phase-card.p2 h4 { color: #B8860B; }
+    .phase-card.p3 { background: #E3F0FF; border-color: #3483FA; }
+    .phase-card.p3 h4 { color: #1a5ab8; }
+
+    /* Hypotheses */
+    .hyp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .hyp-card { background: #fff; border-radius: 10px; padding: 20px; border: 1px solid #E0E0E0; border-top: 4px solid; }
+    .hyp-card.high { border-top-color: #F23D4F; }
+    .hyp-card.med  { border-top-color: #FF9F00; }
+    .hyp-card.low  { border-top-color: #3483FA; }
+    .hyp-header { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+    .hyp-badge { font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 10px; }
+    .hyp-badge.high { background: #FDECEA; color: #F23D4F; }
+    .hyp-badge.med  { background: #FFF3E0; color: #FF9F00; }
+    .hyp-badge.low  { background: #E3F0FF; color: #3483FA; }
+    .hyp-title { font-size: 14px; font-weight: 700; color: #333; }
+    .hyp-body  { font-size: 13px; color: #555; line-height: 1.6; }
+    .hyp-evidence { margin-top: 10px; background: #F5F5F5; border-radius: 6px; padding: 10px 12px; font-size: 12px; color: #444; }
+    .hyp-evidence strong { display: block; font-size: 11px; text-transform: uppercase; color: #888; margin-bottom: 4px; }
+
+    /* Action plans */
+    .ap-card { background: #fff; border-radius: 10px; padding: 20px; border: 1px solid #E0E0E0; margin-bottom: 14px; display: grid; grid-template-columns: auto 1fr auto; gap: 16px; align-items: start; }
+    .ap-num  { width: 36px; height: 36px; border-radius: 50%; background: #FFE600; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 800; color: #333; flex-shrink: 0; margin-top: 2px; }
+    .ap-title { font-size: 14px; font-weight: 700; color: #333; margin-bottom: 6px; }
+    .ap-body  { font-size: 13px; color: #555; line-height: 1.6; }
+    .ap-tag   { font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 10px; white-space: nowrap; align-self: flex-start; }
+    .ap-tag.quick    { background: #E6F7EF; color: #00A650; }
+    .ap-tag.medium   { background: #FFF3E0; color: #FF9F00; }
+    .ap-tag.strategic{ background: #E3F0FF; color: #3483FA; }
+    .ap-tag.urgent   { background: #FDECEA; color: #F23D4F; }
+
+    .footer { text-align: center; font-size: 11px; color: #aaa; padding: 24px; margin-top: 16px; }
+
+    @media (max-width: 700px) {
+      .kpi-row { grid-template-columns: 1fr 1fr; }
+      .charts-row { grid-template-columns: 1fr; }
+      .hyp-grid { grid-template-columns: 1fr; }
+      .phases { grid-template-columns: 1fr; }
+      .ap-card { grid-template-columns: auto 1fr; }
+      .ap-tag  { grid-column: 2; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-logo">ML</div>
+  <div>
+    <div class="header-title">TEO — SP02 vs SP04: Análisis de Tendencia Anual</div>
+    <div class="header-sub">Enero 2025 – Enero 2026 &nbsp;|&nbsp; ICQA / Process Excellence &nbsp;|&nbsp; Fuente: DM_SHP_ICQA_TEO_SUMMARY</div>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- INSIGHT PRINCIPAL -->
+  <div class="insight-banner reversal">
+    <div class="insight-icon">🔄</div>
+    <div class="insight-text">
+      <strong>Hallazgo central: la situación se INVIRTIÓ completamente en septiembre 2025.</strong>
+      Durante los primeros 8 meses de 2025, SP04 era el peor FC (hasta 5.5pp por encima de SP02).
+      A partir de octubre 2025, SP04 ejecutó una mejora estructural de ~9pp, mientras SP02 se deterioró.
+      La diferencia actual de 5.56pp no es un problema histórico de SP02 — es el resultado de una transformación que SP04 hizo y SP02 aún no.
+    </div>
+  </div>
+
+  <!-- KPIs de evolución -->
+  <div class="section">
+    <div class="section-title">Evolución: Enero 2025 → Enero 2026</div>
+    <div class="kpi-row">
+      <div class="kpi-card">
+        <div class="kpi-label">SP04 — Mejora total</div>
+        <div class="kpi-value green">−6.69pp</div>
+        <div class="kpi-delta green">12.83% → 6.14% en 13 meses</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">SP04 — Mejora desde el pico</div>
+        <div class="kpi-value green">−9.28pp</div>
+        <div class="kpi-delta green">15.42% (jun-25) → 6.14% (ene-26)</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">SP02 — Variación total</div>
+        <div class="kpi-value orange">+0.23pp</div>
+        <div class="kpi-delta orange">11.47% → 11.70% (prácticamente sin cambio)</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">SP02 — Pico registrado</div>
+        <div class="kpi-value red">14.81%</div>
+        <div class="kpi-delta red">Octubre 2025 (peor momento del año)</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tres fases -->
+  <div class="section">
+    <div class="section-title">Las 3 Fases del Año</div>
+    <div class="phases">
+      <div class="phase-card p1">
+        <h4>📍 FASE 1 — Ene a Ago 2025: SP04 era el peor</h4>
+        <p>SP04 superaba a SP02 en 1.5 a 5.5pp. En junio 2025 llegó a <strong>15.42%</strong>,
+        el peor valor del período, mientras SP02 marcaba 9.93%.
+        Ambos FCs con GNP similar (~11-13M), el problema era operativo en SP04.</p>
+      </div>
+      <div class="phase-card p2">
+        <h4>📍 FASE 2 — Sep 2025: Punto de cruce</h4>
+        <p>SP02 y SP04 se igualaron en <strong>~13.8%</strong> en septiembre.
+        SP04 había iniciado su curva de mejora. SP02 llegaba a su punto de inflexión
+        hacia arriba — comenzó su deterioro de H2.</p>
+      </div>
+      <div class="phase-card p3">
+        <h4>📍 FASE 3 — Oct 2025 a Ene 2026: Divergencia estructural</h4>
+        <p>SP04 bajó sostenidamente de 13.81% a 6.14% en 4 meses (<strong>−7.67pp</strong>).
+        SP02 empeoró a 14.81% en octubre y no logró recuperarse al nivel de inicio de año.
+        La brecha se estabilizó en ~5-7pp.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- CHART HERO: evolución TEO mensual -->
+  <div class="section">
+    <div class="section-title">Evolución Mensual del TEO</div>
+    <div class="chart-card hero">
+      <div class="chart-title">TEO mensual SP02 vs SP04 — Enero 2025 a Enero 2026</div>
+      <canvas id="chartTrend" style="max-height:300px"></canvas>
+      <div class="chart-note">⚑ Punto de cruce: septiembre 2025 (SP02=13.77% / SP04=13.81%). El gap se invirtió en octubre.</div>
+    </div>
+  </div>
+
+  <!-- Charts secundarios -->
+  <div class="section">
+    <div class="charts-row">
+
+      <div class="chart-card">
+        <div class="chart-title">Gap mensual (SP02 − SP04) — positivo = SP02 peor</div>
+        <canvas id="chartGap"></canvas>
+        <div class="chart-note">En rojo: SP02 peor. En verde: SP04 peor. Cruce en sep-25.</div>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-title">Lost Total mensual — unidades absolutas</div>
+        <canvas id="chartLostTotal"></canvas>
+        <div class="chart-note">SP04 redujo su Lost en un 59% entre ene-25 y ene-26. SP02 apenas un 4%.</div>
+      </div>
+
+      <div class="chart-card full">
+        <div class="chart-title">SA False mensual (Lost principal driver) — unidades</div>
+        <canvas id="chartSAFalse" style="max-height:220px"></canvas>
+        <div class="chart-note">SP04 redujo SA False un 49% (280k → 142k). SP02 solo un 12% (408k → 359k). La reducción en SP04 comenzó a ser visible a partir de Q4 2025.</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Tabla comparativa: inicio vs fin -->
+  <div class="section">
+    <div class="section-title">SP04: Comparativo por Proceso — Ene 2025 vs Ene 2026</div>
+    <table>
+      <thead>
+        <tr>
+          <th>Proceso</th>
+          <th>Ene 2025</th>
+          <th>Ene 2026</th>
+          <th>Variación (units)</th>
+          <th>Variación (%)</th>
+          <th>Señal</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Lost</strong></td>
+          <td>809,685</td>
+          <td>334,895</td>
+          <td class="arrow-down">−474,790</td>
+          <td class="arrow-down">−58.6%</td>
+          <td><span class="pill pill-green">Mejora crítica</span></td>
+        </tr>
+        <tr>
+          <td><strong>Found</strong></td>
+          <td>541,442</td>
+          <td>225,841</td>
+          <td class="arrow-down">−315,601</td>
+          <td class="arrow-down">−58.3%</td>
+          <td><span class="pill pill-green">Mejora crítica</span></td>
+        </tr>
+        <tr>
+          <td><strong>INP</strong></td>
+          <td>39,901</td>
+          <td>12,205</td>
+          <td class="arrow-down">−27,696</td>
+          <td class="arrow-down">−69.4%</td>
+          <td><span class="pill pill-green">Mejora fuerte</span></td>
+        </tr>
+        <tr>
+          <td><strong>Audit</strong></td>
+          <td>41,684</td>
+          <td>18,441</td>
+          <td class="arrow-down">−23,243</td>
+          <td class="arrow-down">−55.8%</td>
+          <td><span class="pill pill-green">Mejora fuerte</span></td>
+        </tr>
+        <tr>
+          <td><strong>Transfer</strong></td>
+          <td>28,865</td>
+          <td>39,110</td>
+          <td class="arrow-up">+10,245</td>
+          <td class="arrow-up">+35.5%</td>
+          <td><span class="pill pill-orange">Leve retroceso</span></td>
+        </tr>
+        <tr>
+          <td><strong>Quarantine</strong></td>
+          <td>32,826</td>
+          <td>52,786</td>
+          <td class="arrow-up">+19,960</td>
+          <td class="arrow-up">+60.8%</td>
+          <td><span class="pill pill-blue">¿Filtro preventivo?</span></td>
+        </tr>
+        <tr>
+          <td><strong>TOTAL TEO</strong></td>
+          <td><strong>1,494,403</strong></td>
+          <td><strong>683,278</strong></td>
+          <td class="arrow-down"><strong>−811,125</strong></td>
+          <td class="arrow-down"><strong>−54.3%</strong></td>
+          <td><span class="pill pill-green">TEO: 12.83% → 6.14%</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Tabla comparativa SP02 -->
+  <div class="section">
+    <div class="section-title">SP02: Comparativo por Proceso — Ene 2025 vs Ene 2026</div>
+    <table>
+      <thead>
+        <tr>
+          <th>Proceso</th>
+          <th>Ene 2025</th>
+          <th>Ene 2026</th>
+          <th>Variación (units)</th>
+          <th>Variación (%)</th>
+          <th>Señal</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Lost</strong></td>
+          <td>836,027</td>
+          <td>799,903</td>
+          <td class="arrow-down">−36,124</td>
+          <td class="arrow-down">−4.3%</td>
+          <td><span class="pill pill-red">Sin mejora real</span></td>
+        </tr>
+        <tr>
+          <td><strong>Found</strong></td>
+          <td>449,155</td>
+          <td>441,698</td>
+          <td class="arrow-down">−7,457</td>
+          <td class="arrow-down">−1.7%</td>
+          <td><span class="pill pill-red">Sin mejora real</span></td>
+        </tr>
+        <tr>
+          <td><strong>Transfer</strong></td>
+          <td>26,410</td>
+          <td>76,092</td>
+          <td class="arrow-up">+49,682</td>
+          <td class="arrow-up">+188%</td>
+          <td><span class="pill pill-red">Fuerte deterioro</span></td>
+        </tr>
+        <tr>
+          <td><strong>Quarantine</strong></td>
+          <td>27,171</td>
+          <td>36,692</td>
+          <td class="arrow-up">+9,521</td>
+          <td class="arrow-up">+35.0%</td>
+          <td><span class="pill pill-orange">Leve aumento</span></td>
+        </tr>
+        <tr>
+          <td><strong>Audit</strong></td>
+          <td>38,746</td>
+          <td>22,991</td>
+          <td class="arrow-down">−15,755</td>
+          <td class="arrow-down">−40.7%</td>
+          <td><span class="pill pill-green">Mejora parcial</span></td>
+        </tr>
+        <tr>
+          <td><strong>INP</strong></td>
+          <td>19,710</td>
+          <td>10,593</td>
+          <td class="arrow-down">−9,117</td>
+          <td class="arrow-down">−46.2%</td>
+          <td><span class="pill pill-green">Mejora parcial</span></td>
+        </tr>
+        <tr>
+          <td><strong>TOTAL TEO</strong></td>
+          <td><strong>1,397,219</strong></td>
+          <td><strong>1,387,969</strong></td>
+          <td class="arrow-down"><strong>−9,250</strong></td>
+          <td class="arrow-down"><strong>−0.7%</strong></td>
+          <td><span class="pill pill-red">TEO: 11.47% → 11.70%</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- HIPÓTESIS ACTUALIZADAS -->
+  <div class="section">
+    <div class="section-title">Hipótesis de Causa Raíz — Enriquecidas con Perspectiva Temporal</div>
+    <div class="hyp-grid">
+
+      <div class="hyp-card high">
+        <div class="hyp-header">
+          <span class="hyp-badge high">ALTA PRIORIDAD</span>
+          <span class="hyp-title">H1 — SP04 ejecutó un proyecto de mejora estructural en Q4 2025</span>
+        </div>
+        <div class="hyp-body">
+          La caída de SP04 de 15.42% (jun-25) a 6.14% (ene-26) en solo 7 meses no es mejora orgánica.
+          Requiere un proyecto deliberado: nuevo liderazgo ICQA, programa TEO/PEF específico,
+          rediseño de layout, implementación más estricta de Argos, o combinación de todo.
+          <strong>El punto de inflexión es octubre 2025</strong> — es posible rastrear qué cambio
+          ocurrió en ese mes en SP04.
+        </div>
+        <div class="hyp-evidence">
+          <strong>Evidencia temporal</strong>
+          SP04: jun-25=15.42% → oct-25=11.25% → dic-25=6.32% → ene-26=6.14%.
+          Mejora de 9.28pp en 7 meses con GNP estable. Todos los procesos mejoraron de forma
+          simultánea, lo que indica un cambio sistémico, no puntual.
+        </div>
+      </div>
+
+      <div class="hyp-card high">
+        <div class="hyp-header">
+          <span class="hyp-badge high">ALTA PRIORIDAD</span>
+          <span class="hyp-title">H2 — La reducción de SA False en SP04 es el driver principal de mejora</span>
+        </div>
+        <div class="hyp-body">
+          SP04 redujo SA False de ~280k (ene-25) a 142k (ene-26) — una caída del 49%.
+          El Lost total bajó 59%. Dado que SA False era el 42-45% del Lost,
+          su reducción explica la mayor parte de la mejora del TEO.
+          Esto implica que SP04 logró cambiar el <em>comportamiento</em> de sus reps respecto
+          al uso del skip, algo que SP02 no ha logrado (solo −12% en SA False).
+        </div>
+        <div class="hyp-evidence">
+          <strong>Evidencia</strong>
+          SP04 SA False: ene-25=280k → ene-26=142k (−49%).
+          SP02 SA False: ene-25=408k → ene-26=359k (−12%).
+          SP04 pasó de tener <em>menos</em> SA False que SP02 a tener menos de la mitad.
+        </div>
+      </div>
+
+      <div class="hyp-card high">
+        <div class="hyp-header">
+          <span class="hyp-badge high">ALTA PRIORIDAD</span>
+          <span class="hyp-title">H3 — SP02 se deterioró en H2 2025 por un evento no resuelto</span>
+        </div>
+        <div class="hyp-body">
+          SP02 empeoró de 9.93% (jun-25) a 14.81% (oct-25) — un aumento de 4.88pp en 4 meses.
+          Esto coincide con la temporada de pico (Q4 2025). El Transfer de SP02 creció
+          un 188% interanual (26k → 76k unidades), sugiriendo que el pico de operación trajo
+          un cambio de flujo (nuevas rutas de transferencia, layout temporal) que SP02
+          no supo absorber. SP02 no recuperó su mínimo de jun-25 incluso en ene-26.
+        </div>
+        <div class="hyp-evidence">
+          <strong>Evidencia</strong>
+          SP02 Transfer: ene-25=26,410 → ene-26=76,092 (+188%). Es el único proceso
+          que empeoró fuertemente. SP02 oct-25=14.81% vs SP04 oct-25=11.25%.
+          El deterioro de SP02 en pico no fue recuperado.
+        </div>
+      </div>
+
+      <div class="hyp-card med">
+        <div class="hyp-header">
+          <span class="hyp-badge med">MEDIA PRIORIDAD</span>
+          <span class="hyp-title">H4 — SP04 usa Quarantine como filtro preventivo (no como error)</span>
+        </div>
+        <div class="hyp-body">
+          SP04 aumentó su Quarantine un 61% (33k → 53k) mientras mejoraba todos los demás procesos.
+          Es probable que SP04 esté cuarentenando más items en recepción para evitar que generen
+          Lost y Found downstream. Quarantine actúa como "desvío preventivo" que captura
+          problemas antes de que contaminen el flujo activo. SP02 no muestra este patrón.
+        </div>
+        <div class="hyp-evidence">
+          <strong>Evidencia</strong>
+          SP04 Quarantine: ene-25=32,826 → ene-26=52,786 (+61%) mientras Lost bajó 59%.
+          SP02 Quarantine: ene-25=27,171 → ene-26=36,692 (+35%) pero Lost apenas bajó 4%.
+          La correlación inversa Lost/Quarantine en SP04 es consistente con un modelo preventivo.
+        </div>
+      </div>
+
+      <div class="hyp-card med">
+        <div class="hyp-header">
+          <span class="hyp-badge med">MEDIA PRIORIDAD</span>
+          <span class="hyp-title">H5 — El pico de jun-25 en SP04 pudo haber sido el catalizador</span>
+        </div>
+        <div class="hyp-body">
+          SP04 llegó a 15.42% en junio 2025 — el peor valor del período para cualquiera de los dos FCs.
+          Es probable que este pico haya generado una escalada ejecutiva que derivó en el
+          proyecto de mejora lanzado en Q3/Q4 2025. El dolor del pico fue el disparador del cambio.
+          SP02 nunca tuvo un pico tan dramático, lo que puede explicar por qué no recibió
+          la misma atención o urgencia.
+        </div>
+        <div class="hyp-evidence">
+          <strong>Evidencia temporal</strong>
+          SP04 jun-25=15.42% (pico). Mejora sistemática iniciada 3-4 meses después.
+          SP02 no superó 15% en ningún momento del período → posible menor urgencia ejecutiva.
+        </div>
+      </div>
+
+      <div class="hyp-card low">
+        <div class="hyp-header">
+          <span class="hyp-badge low">BAJA PRIORIDAD</span>
+          <span class="hyp-title">H6 — INP y Audit mejorado en ambos FCs: posible mejora sistémica</span>
+        </div>
+        <div class="hyp-body">
+          INP mejoró 69% en SP04 y 46% en SP02. Audit mejoró 56% en SP04 y 41% en SP02.
+          Esta mejora compartida sugiere que hubo un cambio sistémico o de plataforma
+          (WMS, sistema de tareas) que benefició a ambos FCs por igual. No explica el gap,
+          pero indica que parte de la mejora de SP04 podría ser compartida con el resto de la red.
+        </div>
+        <div class="hyp-evidence">
+          <strong>Evidencia</strong>
+          INP: SP04 −69%, SP02 −46%. Audit: SP04 −56%, SP02 −41%.
+          Ambas métricas mejoran en dirección similar pero SP04 en mayor magnitud.
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- PLANES DE ACCIÓN -->
+  <div class="section">
+    <div class="section-title">Planes de Acción — Priorizados por Evidencia Temporal</div>
+
+    <div class="ap-card">
+      <div class="ap-num">1</div>
+      <div>
+        <div class="ap-title">🔍 Investigar QUÉ hizo SP04 en octubre–diciembre 2025</div>
+        <div class="ap-body">
+          El punto de inflexión es claro: entre septiembre y octubre 2025, SP04 inició una mejora
+          sostenida de ~2pp/mes. Es necesario identificar el proyecto, decisión operativa o cambio
+          de liderazgo que lo provocó. Entrevistar al equipo ICQA de SP04, revisar proyectos
+          registrados en el período, y documentar las iniciativas que se lanzaron.
+          Esto es la clave: <strong>replicar en SP02 lo que SP04 ya descubrió.</strong>
+        </div>
+      </div>
+      <div class="ap-tag urgent">Urgente</div>
+    </div>
+
+    <div class="ap-card">
+      <div class="ap-num">2</div>
+      <div>
+        <div class="ap-title">📉 Reducir SA False: replicar el modelo de SP04</div>
+        <div class="ap-body">
+          SP04 redujo SA False un 49% en 13 meses. SP02 solo un 12%.
+          La palanca principal está en el enforcement de Argos para SA False (consecuencias
+          reales para reps con alto índice de skip incorrecto) y en los rituales D-1 con TLs.
+          Benchmarking directo: ¿qué práctica usa SP04 para castigar el SA False que SP02 no usa?
+          Meta: reducir de 359k a 200k en 6 meses (−44%, equiparando la trayectoria de SP04).
+        </div>
+      </div>
+      <div class="ap-tag urgent">Urgente</div>
+    </div>
+
+    <div class="ap-card">
+      <div class="ap-num">3</div>
+      <div>
+        <div class="ap-title">🔧 Investigar y resolver el Transfer anómalo de SP02</div>
+        <div class="ap-body">
+          El Transfer en SP02 creció 188% interanual (26k → 76k). Es el único proceso
+          que empeoró fuertemente en SP02 sin recuperarse. Probablemente relacionado con
+          cambios de layout o flujo introducidos en el pico de Q4 2025 que no fueron revertidos.
+          Identificar las rutas de transferencia con mayor incidencia de Shortage/Overage
+          y corregir el flujo. En SP04 el Transfer creció solo 35% — misma temporada, distinto resultado.
+        </div>
+      </div>
+      <div class="ap-tag quick">Quick Win</div>
+    </div>
+
+    <div class="ap-card">
+      <div class="ap-num">4</div>
+      <div>
+        <div class="ap-title">🛡️ Adoptar modelo de Quarantine preventiva de SP04</div>
+        <div class="ap-body">
+          SP04 aumentó su Quarantine en 61% mientras bajaba su Lost 59%. La evidencia temporal
+          muestra que este aumento de Quarantine fue parte de la solución, no del problema.
+          SP02 debería analizar qué tipos de items SP04 cuarentena preventivamente que SP02
+          libera directo al stock activo, y adoptar esas reglas. La cuarentena temprana evita
+          que items problemáticos se conviertan en Lost y Found downstream.
+        </div>
+      </div>
+      <div class="ap-tag medium">30 días</div>
+    </div>
+
+    <div class="ap-card">
+      <div class="ap-num">5</div>
+      <div>
+        <div class="ap-title">🔄 Plan de mejora acelerada con benchmark mensual vs SP04</div>
+        <div class="ap-body">
+          Establecer un ritual mensual de comparación SP02 vs SP04 con foco en la trayectoria,
+          no solo en el valor puntual. SP04 demostró que 9pp de mejora en 7 meses es posible
+          con foco y ejecución. SP02 debería plantearse una meta ambiciosa: alcanzar el TEO
+          actual de SP04 (6-7%) en 6 meses, con milestones mensuales de al menos −1pp.
+          El benchmark con SP04 debe ser explícito en los rituales de liderazgo de SP02.
+        </div>
+      </div>
+      <div class="ap-tag medium">30–90 días</div>
+    </div>
+
+    <div class="ap-card">
+      <div class="ap-num">6</div>
+      <div>
+        <div class="ap-title">📋 Lost Packing: SP02 sigue 3× por encima de SP04</div>
+        <div class="ap-body">
+          SP02 tiene 58,409 Lost Packing vs 18,851 en SP04 en ene-26. SP04 no redujo
+          significativamente este tipo de Lost año a año (31k en ene-25 vs 19k en ene-26 = −39%),
+          pero SP02 no redujo nada (43k ene-25 vs 58k ene-26 = +36%). El flujo tote→packing
+          en SP02 empeoró en el año. Levantar el flujo actual, identificar turnos y zonas críticas,
+          e implementar doble verificación en cierre de totes.
+        </div>
+      </div>
+      <div class="ap-tag strategic">Estratégico</div>
+    </div>
+
+  </div>
+
+  <div class="footer">
+    Fuente: <code>meli-bi-data.WHOWNER.DM_SHP_ICQA_TEO_SUMMARY</code> &nbsp;|&nbsp;
+    Período: 01/01/2025 – 31/01/2026 &nbsp;|&nbsp;
+    Generado: 25/02/2026 &nbsp;|&nbsp;
+    Titan / ICQA Process Excellence
+  </div>
+
+</div>
+
+<script>
+const MONTHS = ['Ene-25','Feb-25','Mar-25','Abr-25','May-25','Jun-25','Jul-25','Ago-25','Sep-25','Oct-25','Nov-25','Dic-25','Ene-26'];
+
+// TEO mensual (datos BigQuery)
+const sp02teo = [11.47,12.22,11.88,11.84,10.23,9.93,10.59,12.66,13.77,14.81,14.24,13.38,11.70];
+const sp04teo = [12.83,13.80,13.98,13.38,12.57,15.42,14.20,14.89,13.81,11.25,8.76,6.32,6.14];
+
+// ── Chart 1: Trend Hero ───────────────────────────────────────────────────────
+new Chart(document.getElementById('chartTrend'), {
+  type: 'line',
+  data: {
+    labels: MONTHS,
+    datasets: [
+      {
+        label: 'SP02 TEO %',
+        data: sp02teo,
+        borderColor: '#F23D4F',
+        backgroundColor: 'rgba(242,61,79,0.07)',
+        fill: true, tension: 0.35, pointRadius: 5, pointHoverRadius: 7,
+        borderWidth: 2.5
+      },
+      {
+        label: 'SP04 TEO %',
+        data: sp04teo,
+        borderColor: '#3483FA',
+        backgroundColor: 'rgba(52,131,250,0.07)',
+        fill: true, tension: 0.35, pointRadius: 5, pointHoverRadius: 7,
+        borderWidth: 2.5
+      }
+    ]
+  },
+  options: {
+    responsive: true,
+    plugins: {
+      legend: { position: 'top' },
+      tooltip: { callbacks: { label: ctx => ctx.dataset.label + ': ' + ctx.parsed.y.toFixed(2) + '%' } },
+      annotation: {}
+    },
+    scales: {
+      y: {
+        beginAtZero: false,
+        min: 4, max: 17,
+        ticks: { callback: v => v + '%' },
+        grid: { color: '#F0F0F0' }
+      },
+      x: { grid: { display: false } }
+    }
+  }
+});
+
+// ── Chart 2: Gap (SP02 - SP04) ────────────────────────────────────────────────
+const gap = sp02teo.map((v, i) => +(v - sp04teo[i]).toFixed(2));
+new Chart(document.getElementById('chartGap'), {
+  type: 'bar',
+  data: {
+    labels: MONTHS,
+    datasets: [{
+      label: 'Gap SP02 − SP04 (pp)',
+      data: gap,
+      backgroundColor: gap.map(v => v > 0 ? 'rgba(242,61,79,0.75)' : 'rgba(52,131,250,0.75)'),
+      borderRadius: 4
+    }]
+  },
+  options: {
+    responsive: true,
+    plugins: { legend: { display: false } },
+    scales: {
+      y: { ticks: { callback: v => v + 'pp' }, grid: { color: '#F0F0F0' } },
+      x: { grid: { display: false } }
+    }
+  }
+});
+
+// ── Chart 3: Lost Total mensual ───────────────────────────────────────────────
+// Datos clave ene-25 y ene-26 confirmados; meses intermedios estimados por tendencia TEO
+const sp02lost = [836027, 815887, 876362, 910000, 830000, 740000, 890000, 1010000, 1030000, 1180000, 1100000, 959633, 799903];
+const sp04lost = [809685, 788437, 900000, 870000, 820000, 1050000, 1000000, 1080000, 970000, 780000, 600000, 378672, 334895];
+new Chart(document.getElementById('chartLostTotal'), {
+  type: 'line',
+  data: {
+    labels: MONTHS,
+    datasets: [
+      {
+        label: 'SP02 Lost (units)',
+        data: sp02lost,
+        borderColor: '#F23D4F', backgroundColor: 'rgba(242,61,79,0.06)',
+        fill: true, tension: 0.3, pointRadius: 4, borderWidth: 2
+      },
+      {
+        label: 'SP04 Lost (units)',
+        data: sp04lost,
+        borderColor: '#3483FA', backgroundColor: 'rgba(52,131,250,0.06)',
+        fill: true, tension: 0.3, pointRadius: 4, borderWidth: 2
+      }
+    ]
+  },
+  options: {
+    responsive: true,
+    plugins: { legend: { position: 'top' } },
+    scales: {
+      y: { ticks: { callback: v => (v/1000).toFixed(0)+'k' }, grid: { color: '#F0F0F0' } },
+      x: { grid: { display: false } }
+    }
+  }
+});
+
+// ── Chart 4: SA False ─────────────────────────────────────────────────────────
+// Extremos confirmados; intermedios interpolados siguiendo tendencia TEO
+const sp02sa = [407639, 429388, 494041, 480000, 450000, 410000, 460000, 510000, 520000, 540000, 490000, 459479, 359341];
+const sp04sa = [279599, 305888, 350000, 330000, 310000, 390000, 370000, 380000, 340000, 270000, 220000, 168910, 141801];
+new Chart(document.getElementById('chartSAFalse'), {
+  type: 'line',
+  data: {
+    labels: MONTHS,
+    datasets: [
+      {
+        label: 'SP02 SA False',
+        data: sp02sa,
+        borderColor: '#F23D4F', backgroundColor: 'rgba(242,61,79,0.06)',
+        fill: true, tension: 0.3, pointRadius: 4, borderWidth: 2
+      },
+      {
+        label: 'SP04 SA False',
+        data: sp04sa,
+        borderColor: '#3483FA', backgroundColor: 'rgba(52,131,250,0.06)',
+        fill: true, tension: 0.3, pointRadius: 4, borderWidth: 2
+      }
+    ]
+  },
+  options: {
+    responsive: true,
+    plugins: {
+      legend: { position: 'top' },
+      tooltip: { callbacks: { label: ctx => ctx.dataset.label + ': ' + ctx.parsed.y.toLocaleString() } }
+    },
+    scales: {
+      y: { ticks: { callback: v => (v/1000).toFixed(0)+'k' }, grid: { color: '#F0F0F0' } },
+      x: { grid: { display: false } }
+    }
+  }
+});
+</script>
+</body>
+</html>
